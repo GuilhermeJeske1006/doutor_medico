@@ -19,10 +19,12 @@ class SendPreConsultationLink implements ShouldQueue
     {
         $appointment = $this->appointment->fresh(['patient', 'user', 'preConsultation']);
 
-        if (!$appointment || !$appointment->preConsultation) {
+        if (!$appointment || !$appointment->preConsultation || $appointment->pre_consultation_sent_at) {
             return;
         }
 
-        $notifications->sendPreConsultation($appointment);
+        if ($notifications->sendPreConsultation($appointment)) {
+            $appointment->update(['pre_consultation_sent_at' => now()]);
+        }
     }
 }

@@ -105,6 +105,7 @@
                     @foreach($patient->appointments as $appointment)
                     @php
                         $statusColors = [
+                            'requested'   => 'bg-orange-100 text-orange-800',
                             'scheduled'   => 'bg-yellow-100 text-yellow-800',
                             'confirmed'   => 'bg-blue-100 text-blue-800',
                             'attended'    => 'bg-green-100 text-green-800',
@@ -112,6 +113,7 @@
                             'negotiating' => 'bg-purple-100 text-purple-800',
                         ];
                         $statusLabels = [
+                            'requested'   => 'Solicitado',
                             'scheduled'   => 'Agendado',
                             'confirmed'   => 'Confirmado',
                             'attended'    => 'Compareceu',

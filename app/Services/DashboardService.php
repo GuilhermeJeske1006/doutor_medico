@@ -20,17 +20,19 @@ class DashboardService
             ->whereBetween('date_time', [$start, $end])
             ->get();
 
-        $total      = $appointments->count();
-        $attended   = $appointments->where('status', 'attended')->count();
-        $missed     = $appointments->where('status', 'missed')->count();
-        $scheduled  = $appointments->where('status', 'scheduled')->count();
-        $confirmed  = $appointments->where('status', 'confirmed')->count();
+        $total       = $appointments->count();
+        $requested   = $appointments->where('status', 'requested')->count();
+        $attended    = $appointments->where('status', 'attended')->count();
+        $missed      = $appointments->where('status', 'missed')->count();
+        $scheduled   = $appointments->where('status', 'scheduled')->count();
+        $confirmed   = $appointments->where('status', 'confirmed')->count();
         $negotiating = $appointments->where('status', 'negotiating')->count();
 
         $attendanceRate = $total > 0 ? round(($attended / $total) * 100, 1) : 0;
 
         return [
             'total'           => $total,
+            'requested'       => $requested,
             'attended'        => $attended,
             'missed'          => $missed,
             'scheduled'       => $scheduled,
@@ -69,10 +71,24 @@ class DashboardService
 
     public function getPendingAlerts(User $user): array
     {
+        $pendingRequests = Appointment::where('user_id', $user->id)
+            ->where('status', 'requested')
+            ->with('patient')
+            ->latest('date_time')
+            ->get();
+
         $unconfirmed = Appointment::where('user_id', $user->id)
             ->whereDate('date_time', today())
             ->where('status', 'scheduled')
             ->with('patient')
+            ->get();
+
+        $recentConfirmed = Appointment::where('user_id', $user->id)
+            ->where('status', 'confirmed')
+            ->whereNotNull('confirmed_at')
+            ->where('confirmed_at', '>=', now()->subDay())
+            ->with('patient')
+            ->latest('confirmed_at')
             ->get();
 
         $todayMissed = Appointment::where('user_id', $user->id)
@@ -82,7 +98,9 @@ class DashboardService
             ->get();
 
         return [
+            'pending_requests' => $pendingRequests,
             'unconfirmed' => $unconfirmed,
+            'recent_confirmed' => $recentConfirmed,
             'today_missed' => $todayMissed,
         ];
     }

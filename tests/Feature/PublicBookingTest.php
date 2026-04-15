@@ -56,7 +56,7 @@ class PublicBookingTest extends TestCase
         $this->assertDatabaseHas('appointments', [
             'user_id' => $user->id,
             'patient_id' => $patient->id,
-            'status' => 'scheduled',
+            'status' => 'requested',
         ]);
 
         $this->assertNotNull(Appointment::first()?->confirmation_token);

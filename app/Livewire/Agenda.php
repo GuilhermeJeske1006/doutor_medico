@@ -20,6 +20,7 @@ class Agenda extends Component
     public string $searchPatient = '';
     public string $view = 'month';
     public bool $showCreateModal = false;
+    public bool $showApprovalModal = false;
 
     // Form fields
     public int|string $patientId = '';
@@ -28,6 +29,8 @@ class Agenda extends Component
     public string $price = '';
     public string $newPatientName = '';
     public bool $isNewPatient = false;
+    public int|string $approvalAppointmentId = '';
+    public string $approvalDateTime = '';
 
     protected $queryString = ['filterStatus', 'selectedDate', 'view'];
 
@@ -203,6 +206,7 @@ class Agenda extends Component
             'date_time'  => $this->dateTime,
             'notes'      => $this->notes,
             'price'      => $this->price ?: null,
+            'status'     => 'scheduled',
         ]);
 
         $this->showCreateModal = false;
@@ -212,9 +216,44 @@ class Agenda extends Component
     public function sendConfirmation(int $id): void
     {
         $appointment = Appointment::where('user_id', auth()->id())->findOrFail($id);
+
+        if ($appointment->status !== 'scheduled') {
+            $this->dispatch('notify', message: 'A confirmação só pode ser enviada para consultas já aprovadas.', type: 'error');
+            return;
+        }
+
         $appointment->update(['confirmation_sent' => false]); // permite reenvio
         SendConfirmationNotification::dispatch($appointment);
         $this->dispatch('notify', message: 'Confirmação enviada!', type: 'success');
+    }
+
+    public function openApprovalModal(int $id): void
+    {
+        $appointment = Appointment::where('user_id', auth()->id())->findOrFail($id);
+        $this->approvalAppointmentId = $appointment->id;
+        $this->approvalDateTime = $appointment->date_time->format('Y-m-d\TH:i');
+        $this->showApprovalModal = true;
+    }
+
+    public function approveAppointment(AppointmentService $service): void
+    {
+        $this->validate([
+            'approvalDateTime' => 'required|date|after:now',
+        ], [
+            'approvalDateTime.required' => 'Informe a data e hora aprovadas.',
+            'approvalDateTime.after' => 'Escolha um horário futuro para aprovação.',
+        ]);
+
+        $appointment = Appointment::where('user_id', auth()->id())->findOrFail($this->approvalAppointmentId);
+
+        $appointment->update([
+            'date_time' => $this->approvalDateTime,
+        ]);
+
+        $service->changeStatus($appointment, 'scheduled');
+
+        $this->showApprovalModal = false;
+        $this->dispatch('notify', message: 'Horário aprovado e enviado para confirmação do paciente.', type: 'success');
     }
 
     public function sendPreConsultation(int $id): void

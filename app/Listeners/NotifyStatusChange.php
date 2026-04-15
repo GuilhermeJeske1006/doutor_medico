@@ -3,24 +3,36 @@
 namespace App\Listeners;
 
 use App\Events\AppointmentStatusChanged;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
+use App\Jobs\SendConfirmationNotification;
+use App\Services\Notifications\AppointmentNotificationService;
 
 class NotifyStatusChange
 {
-    /**
-     * Create the event listener.
-     */
-    public function __construct()
-    {
-        //
+    public function __construct(
+        private readonly AppointmentNotificationService $notifications,
+    ) {
     }
 
-    /**
-     * Handle the event.
-     */
     public function handle(AppointmentStatusChanged $event): void
     {
-        //
+        $appointment = $event->appointment->fresh(['user', 'patient']);
+
+        if (!$appointment) {
+            return;
+        }
+
+        if ($event->newStatus === 'scheduled' && $appointment->user->auto_confirm) {
+            $appointment->update([
+                'confirmation_sent' => false,
+                'confirmation_last_sent_at' => null,
+                'confirmation_attempts' => 0,
+            ]);
+
+            SendConfirmationNotification::dispatch($appointment);
+        }
+
+        if ($event->newStatus === 'confirmed') {
+            $this->notifications->sendAdminAlert($appointment, 'patient_confirmed');
+        }
     }
 }

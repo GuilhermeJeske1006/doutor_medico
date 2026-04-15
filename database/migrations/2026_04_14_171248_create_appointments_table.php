@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('patient_id')->constrained()->cascadeOnDelete();
             $table->dateTime('date_time');
-            $table->enum('status', ['scheduled', 'confirmed', 'attended', 'missed', 'negotiating'])->default('scheduled');
+            $table->enum('status', ['requested', 'scheduled', 'confirmed', 'attended', 'missed', 'negotiating'])->default('requested');
             $table->text('notes')->nullable();
             $table->string('confirmation_token', 64)->nullable()->unique();
             $table->timestamp('confirmed_at')->nullable();
@@ -25,6 +25,9 @@ return new class extends Migration
             $table->decimal('price', 10, 2)->nullable();
             $table->boolean('reminder_sent')->default(false);
             $table->boolean('confirmation_sent')->default(false);
+            $table->timestamp('confirmation_last_sent_at')->nullable();
+            $table->unsignedSmallInteger('confirmation_attempts')->default(0);
+            $table->timestamp('pre_consultation_sent_at')->nullable();
             $table->timestamps();
         });
     }

@@ -56,7 +56,12 @@
                     </div>
                 </div>
 
-                @if($appointment->status === 'attended' || $appointment->status === 'missed')
+                @if($appointment->status === 'requested')
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 text-center">
+                    <p class="text-orange-700 font-semibold">Aguardando aprovação da clínica</p>
+                    <p class="text-orange-600 text-sm mt-1">Assim que o horário for aprovado ou ajustado, você receberá um novo pedido de confirmação.</p>
+                </div>
+                @elseif($appointment->status === 'attended' || $appointment->status === 'missed')
                 <div class="bg-gray-100 rounded-2xl p-4 text-center">
                     <p class="text-gray-600 text-sm font-medium">Esta consulta já foi finalizada.</p>
                 </div>
@@ -64,6 +69,11 @@
                 <div class="bg-green-50 border border-green-200 rounded-2xl p-4 text-center">
                     <p class="text-green-700 font-semibold">✓ Consulta já confirmada!</p>
                     <p class="text-green-600 text-sm mt-1">Você confirmou em {{ $appointment->confirmed_at?->format('d/m/Y \à\s H:i') }}</p>
+                </div>
+                @elseif($appointment->status === 'negotiating')
+                <div class="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-center">
+                    <p class="text-violet-700 font-semibold">A clínica está ajustando seu horário</p>
+                    <p class="text-violet-600 text-sm mt-1">Você receberá uma nova mensagem assim que houver um novo horário disponível.</p>
                 </div>
                 @else
                 <p class="text-sm text-gray-600 text-center">Você confirma sua presença para esta consulta?</p>

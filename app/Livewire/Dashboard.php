@@ -21,7 +21,9 @@ class Dashboard extends Component
         $this->todayAppointments = $service->getTodayAppointments($user)->toArray();
         $pendingAlerts           = $service->getPendingAlerts($user);
         $this->alerts            = [
+            'pending_requests' => $pendingAlerts['pending_requests']->toArray(),
             'unconfirmed'  => $pendingAlerts['unconfirmed']->toArray(),
+            'recent_confirmed' => $pendingAlerts['recent_confirmed']->toArray(),
             'today_missed' => $pendingAlerts['today_missed']->toArray(),
         ];
         $this->totalPatients = $service->getTotalPatients($user);

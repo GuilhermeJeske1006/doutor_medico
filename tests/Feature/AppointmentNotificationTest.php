@@ -54,6 +54,7 @@ class AppointmentNotificationTest extends TestCase
         Mail::assertSent(AppointmentConfirmationMail::class, fn ($mail) => $mail->hasTo('paciente@example.com'));
         Http::assertSent(fn ($request) => str_contains($request->url(), '/123456/messages'));
         $this->assertTrue($appointment->fresh()->confirmation_sent);
+        $this->assertEquals(1, $appointment->fresh()->confirmation_attempts);
     }
 
     public function test_reminder_job_skips_marking_when_no_channel_is_available(): void

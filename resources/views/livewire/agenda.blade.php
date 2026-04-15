@@ -102,6 +102,10 @@
                     class="px-3 py-1 rounded-full text-xs font-semibold transition-colors {{ $filterStatus === '' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
                     Todos
                 </button>
+                <button wire:click="$set('filterStatus', 'requested')"
+                    class="px-3 py-1 rounded-full text-xs font-semibold transition-colors {{ $filterStatus === 'requested' ? 'bg-orange-500 text-white' : 'bg-orange-50 text-orange-700 hover:bg-orange-100' }}">
+                    Solicitado
+                </button>
                 <button wire:click="$set('filterStatus', 'scheduled')"
                     class="px-3 py-1 rounded-full text-xs font-semibold transition-colors {{ $filterStatus === 'scheduled' ? 'bg-yellow-500 text-white' : 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100' }}">
                     Agendado
@@ -163,6 +167,7 @@
                     $extra   = max(0, $count - 4);
 
                     $evtColor = [
+                        'requested'   => 'bg-orange-500 text-white',
                         'scheduled'   => 'bg-amber-400 text-white',
                         'confirmed'   => 'bg-blue-500 text-white',
                         'attended'    => 'bg-emerald-500 text-white',
@@ -276,8 +281,8 @@
             <div class="p-2 space-y-1.5 {{ $isWknd ? 'bg-slate-50/60' : '' }}">
                 @forelse($day['appointments'] as $appt)
                 @php
-                    $wStrip = ['scheduled'=>'bg-amber-400','confirmed'=>'bg-blue-500','attended'=>'bg-emerald-500','missed'=>'bg-red-400','negotiating'=>'bg-violet-500'][$appt->status] ?? 'bg-gray-300';
-                    $wCard  = ['scheduled'=>'bg-amber-50 text-amber-900','confirmed'=>'bg-blue-50 text-blue-900','attended'=>'bg-emerald-50 text-emerald-900','missed'=>'bg-red-50 text-red-900','negotiating'=>'bg-violet-50 text-violet-900'][$appt->status] ?? 'bg-gray-50 text-gray-800';
+                    $wStrip = ['requested'=>'bg-orange-500','scheduled'=>'bg-amber-400','confirmed'=>'bg-blue-500','attended'=>'bg-emerald-500','missed'=>'bg-red-400','negotiating'=>'bg-violet-500'][$appt->status] ?? 'bg-gray-300';
+                    $wCard  = ['requested'=>'bg-orange-50 text-orange-900','scheduled'=>'bg-amber-50 text-amber-900','confirmed'=>'bg-blue-50 text-blue-900','attended'=>'bg-emerald-50 text-emerald-900','missed'=>'bg-red-50 text-red-900','negotiating'=>'bg-violet-50 text-violet-900'][$appt->status] ?? 'bg-gray-50 text-gray-800';
                 @endphp
                 <div
                     wire:click="selectDay('{{ $appt->date_time->format('Y-m-d') }}')"
@@ -314,9 +319,9 @@
         <div class="space-y-2 max-w-3xl mx-auto">
             @forelse($appointments as $appointment)
             @php
-                $strip = ['scheduled'=>'bg-amber-400','confirmed'=>'bg-blue-500','attended'=>'bg-emerald-500','missed'=>'bg-red-400','negotiating'=>'bg-violet-500'][$appointment->status] ?? 'bg-gray-300';
-                $badge = ['scheduled'=>'bg-amber-100 text-amber-800 border-amber-200','confirmed'=>'bg-blue-100 text-blue-800 border-blue-200','attended'=>'bg-emerald-100 text-emerald-800 border-emerald-200','missed'=>'bg-red-100 text-red-800 border-red-200','negotiating'=>'bg-violet-100 text-violet-800 border-violet-200'][$appointment->status] ?? 'bg-gray-100 text-gray-800 border-gray-200';
-                $label = ['scheduled'=>'Agendado','confirmed'=>'Confirmado','attended'=>'Compareceu','missed'=>'Faltou','negotiating'=>'Negociando'][$appointment->status] ?? $appointment->status;
+                $strip = ['requested'=>'bg-orange-500','scheduled'=>'bg-amber-400','confirmed'=>'bg-blue-500','attended'=>'bg-emerald-500','missed'=>'bg-red-400','negotiating'=>'bg-violet-500'][$appointment->status] ?? 'bg-gray-300';
+                $badge = ['requested'=>'bg-orange-100 text-orange-800 border-orange-200','scheduled'=>'bg-amber-100 text-amber-800 border-amber-200','confirmed'=>'bg-blue-100 text-blue-800 border-blue-200','attended'=>'bg-emerald-100 text-emerald-800 border-emerald-200','missed'=>'bg-red-100 text-red-800 border-red-200','negotiating'=>'bg-violet-100 text-violet-800 border-violet-200'][$appointment->status] ?? 'bg-gray-100 text-gray-800 border-gray-200';
+                $label = ['requested'=>'Solicitado','scheduled'=>'Agendado','confirmed'=>'Confirmado','attended'=>'Compareceu','missed'=>'Faltou','negotiating'=>'Negociando'][$appointment->status] ?? $appointment->status;
             @endphp
             <div class="flex overflow-hidden bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
                 <div class="w-1.5 flex-shrink-0 {{ $strip }}"></div>
@@ -353,9 +358,12 @@
                 </div>
 
                 <div class="flex-shrink-0 flex items-center gap-1.5 px-4 flex-wrap justify-end">
-                    @if($appointment->status === 'scheduled')
-                        <button wire:click="changeStatus({{ $appointment->id }}, 'confirmed')" class="px-3 py-1.5 bg-blue-500 text-white rounded-lg text-xs font-semibold hover:bg-blue-600 transition-colors">Confirmar</button>
-                        <button wire:click="changeStatus({{ $appointment->id }}, 'missed')" class="px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs font-semibold hover:bg-red-100 transition-colors">Faltou</button>
+                    @if($appointment->status === 'requested')
+                        <button wire:click="openApprovalModal({{ $appointment->id }})" class="px-3 py-1.5 bg-orange-500 text-white rounded-lg text-xs font-semibold hover:bg-orange-600 transition-colors">Aprovar horario</button>
+                        <button wire:click="changeStatus({{ $appointment->id }}, 'negotiating')" class="px-3 py-1.5 bg-violet-50 text-violet-700 rounded-lg text-xs font-semibold hover:bg-violet-100 transition-colors">Sugerir outro</button>
+                    @elseif($appointment->status === 'scheduled')
+                        <button wire:click="sendConfirmation({{ $appointment->id }})" class="px-3 py-1.5 bg-blue-500 text-white rounded-lg text-xs font-semibold hover:bg-blue-600 transition-colors">Reenviar confirmação</button>
+                        <button wire:click="openApprovalModal({{ $appointment->id }})" class="px-3 py-1.5 bg-amber-50 text-amber-700 rounded-lg text-xs font-semibold hover:bg-amber-100 transition-colors">Ajustar horário</button>
                     @elseif($appointment->status === 'confirmed')
                         <button wire:click="changeStatus({{ $appointment->id }}, 'attended')" class="px-3 py-1.5 bg-emerald-500 text-white rounded-lg text-xs font-semibold hover:bg-emerald-600 transition-colors">Compareceu</button>
                         <button wire:click="changeStatus({{ $appointment->id }}, 'missed')" class="px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs font-semibold hover:bg-red-100 transition-colors">Faltou</button>
@@ -364,7 +372,7 @@
                     @elseif($appointment->status === 'missed')
                         <button wire:click="changeStatus({{ $appointment->id }}, 'negotiating')" class="px-3 py-1.5 bg-violet-50 text-violet-700 rounded-lg text-xs font-semibold hover:bg-violet-100 transition-colors">Remarcar</button>
                     @elseif($appointment->status === 'negotiating')
-                        <button wire:click="changeStatus({{ $appointment->id }}, 'scheduled')" class="px-3 py-1.5 bg-amber-50 text-amber-700 rounded-lg text-xs font-semibold hover:bg-amber-100 transition-colors">Re-agendar</button>
+                        <button wire:click="openApprovalModal({{ $appointment->id }})" class="px-3 py-1.5 bg-amber-50 text-amber-700 rounded-lg text-xs font-semibold hover:bg-amber-100 transition-colors">Definir novo horario</button>
                     @endif
 
                     <div x-data="{ open: false }" class="relative">
@@ -422,6 +430,46 @@
                 </button>
             </div>
             @endforelse
+        </div>
+    </div>
+    @endif
+
+    @if($showApprovalModal)
+    <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" wire:click="$set('showApprovalModal', false)"></div>
+        <div class="relative bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-6 z-10">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900">Aprovar consulta</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">Confirme o horário final antes de pedir a confirmação do paciente.</p>
+                </div>
+                <button wire:click="$set('showApprovalModal', false)"
+                    class="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form wire:submit="approveAppointment" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1.5">Data e hora aprovadas *</label>
+                    <input type="datetime-local" wire:model="approvalDateTime"
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    @error('approvalDateTime') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="flex gap-3 pt-1">
+                    <button type="button" wire:click="$set('showApprovalModal', false)"
+                        class="flex-1 px-4 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="flex-1 px-4 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-semibold hover:bg-orange-600 transition-colors shadow-sm">
+                        Aprovar e enviar
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
     @endif

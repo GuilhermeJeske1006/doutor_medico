@@ -15,8 +15,22 @@
     </div>
 
     {{-- METRIC CARDS --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <button wire:click="filterAgenda('scheduled')"
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <button wire:click="filterAgenda('requested')"
+            class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md hover:border-orange-200 transition-all text-left group">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center group-hover:bg-orange-200 transition-colors">
+                    <svg class="w-5 h-5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <span class="text-xs text-gray-400 font-medium">Aguardando</span>
+            </div>
+            <p class="text-3xl font-bold text-gray-900">{{ $stats['requested'] }}</p>
+            <p class="text-xs text-gray-500 mt-1 font-medium">Solicitações</p>
+        </button>
+
+        <button wire:click="filterAgenda('')"
             class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md hover:border-yellow-200 transition-all text-left group">
             <div class="flex items-center justify-between mb-3">
                 <div class="w-10 h-10 bg-yellow-100 rounded-xl flex items-center justify-center group-hover:bg-yellow-200 transition-colors">
@@ -80,6 +94,30 @@
 
         {{-- Alerts --}}
         <div class="space-y-4">
+            @if(count($alerts['pending_requests']) > 0)
+            <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-7 h-7 bg-orange-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-sm font-bold text-orange-800">{{ count($alerts['pending_requests']) }} aguardando aprovação</p>
+                </div>
+                <div class="space-y-2">
+                    @foreach(array_slice($alerts['pending_requests'], 0, 3) as $apt)
+                    <div class="flex items-center justify-between bg-white rounded-lg px-3 py-2 border border-orange-100">
+                        <div>
+                            <p class="text-xs font-semibold text-gray-800">{{ $apt['patient']['name'] }}</p>
+                            <p class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($apt['date_time'])->format('d/m H:i') }}</p>
+                        </div>
+                        <a href="{{ route('agenda', ['status' => 'requested']) }}" class="text-xs text-orange-600 font-semibold hover:underline">Aprovar</a>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
+
             @if(count($alerts['unconfirmed']) > 0)
             <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
                 <div class="flex items-center gap-2 mb-3">
@@ -128,7 +166,31 @@
             </div>
             @endif
 
-            @if(count($alerts['unconfirmed']) === 0 && count($alerts['today_missed']) === 0)
+            @if(count($alerts['recent_confirmed']) > 0)
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-7 h-7 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <p class="text-sm font-bold text-blue-800">{{ count($alerts['recent_confirmed']) }} confirmações recentes</p>
+                </div>
+                <div class="space-y-2">
+                    @foreach(array_slice($alerts['recent_confirmed'], 0, 3) as $apt)
+                    <div class="flex items-center justify-between bg-white rounded-lg px-3 py-2 border border-blue-100">
+                        <div>
+                            <p class="text-xs font-semibold text-gray-800">{{ $apt['patient']['name'] }}</p>
+                            <p class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($apt['confirmed_at'])->format('d/m H:i') }}</p>
+                        </div>
+                        <a href="{{ route('agenda', ['status' => 'confirmed']) }}" class="text-xs text-blue-600 font-semibold hover:underline">Ver</a>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
+
+            @if(count($alerts['pending_requests']) === 0 && count($alerts['unconfirmed']) === 0 && count($alerts['recent_confirmed']) === 0 && count($alerts['today_missed']) === 0)
             <div class="bg-green-50 border border-green-200 rounded-2xl p-4">
                 <div class="flex items-center gap-2">
                     <div class="w-7 h-7 bg-green-100 rounded-lg flex items-center justify-center">
@@ -149,6 +211,10 @@
                     <div class="flex justify-between items-center">
                         <span class="text-xs text-gray-600">Total de Pacientes</span>
                         <span class="text-sm font-bold text-gray-900">{{ $totalPatients }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-600">Solicitações</span>
+                        <span class="text-sm font-bold text-orange-600">{{ $stats['requested'] }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-xs text-gray-600">Confirmados (mês)</span>
@@ -197,6 +263,7 @@
             @foreach($todayAppointments as $apt)
             @php
                 $statusColors = [
+                    'requested'   => 'bg-orange-100 text-orange-800',
                     'scheduled'   => 'bg-yellow-100 text-yellow-800',
                     'confirmed'   => 'bg-blue-100 text-blue-800',
                     'attended'    => 'bg-green-100 text-green-800',
@@ -204,6 +271,7 @@
                     'negotiating' => 'bg-purple-100 text-purple-800',
                 ];
                 $statusLabels = [
+                    'requested'   => 'Solicitado',
                     'scheduled'   => 'Agendado',
                     'confirmed'   => 'Confirmado',
                     'attended'    => 'Compareceu',

@@ -19,12 +19,16 @@ class SendConfirmationNotification implements ShouldQueue
     {
         $appointment = $this->appointment->fresh(['patient', 'user']);
 
-        if (!$appointment || $appointment->confirmation_sent) {
+        if (!$appointment || $appointment->status !== 'scheduled') {
             return;
         }
 
         if ($notifications->sendConfirmation($appointment)) {
-            $appointment->update(['confirmation_sent' => true]);
+            $appointment->update([
+                'confirmation_sent' => true,
+                'confirmation_last_sent_at' => now(),
+                'confirmation_attempts' => $appointment->confirmation_attempts + 1,
+            ]);
         }
     }
 }

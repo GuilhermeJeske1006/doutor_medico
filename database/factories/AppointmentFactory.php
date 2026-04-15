@@ -21,13 +21,14 @@ class AppointmentFactory extends Factory
             'user_id'            => 1,
             'patient_id'         => \App\Models\Patient::factory(),
             'date_time'          => $this->faker->dateTimeBetween('-30 days', '+30 days'),
-            'status'             => $this->faker->randomElement(['scheduled', 'confirmed', 'attended', 'missed', 'negotiating']),
+            'status'             => $this->faker->randomElement(['requested', 'scheduled', 'confirmed', 'attended', 'missed', 'negotiating']),
             'notes'              => $this->faker->optional(0.3)->sentence(),
             'confirmation_token' => \Illuminate\Support\Str::random(32),
             'price'              => $this->faker->randomElement([150, 200, 250, 300, 350, 400, 500]),
             'payment_status'     => $this->faker->randomElement(['pending', 'paid']),
             'reminder_sent'      => false,
             'confirmation_sent'  => false,
+            'confirmation_attempts' => 0,
         ];
     }
 
@@ -45,6 +46,11 @@ class AppointmentFactory extends Factory
     public function scheduled(): static
     {
         return $this->state(fn () => ['status' => 'scheduled']);
+    }
+
+    public function requested(): static
+    {
+        return $this->state(fn () => ['status' => 'requested']);
     }
 
     public function confirmed(): static

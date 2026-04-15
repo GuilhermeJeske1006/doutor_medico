@@ -34,12 +34,12 @@
             </div>
             <div class="flex items-center justify-between gap-4">
                 <span class="text-sm font-semibold text-slate-600">Status inicial</span>
-                <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700">Agendado</span>
+                <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-700">Solicitado</span>
             </div>
         </div>
 
         <p class="mt-6 text-center text-sm text-slate-500">
-            Se a clínica estiver com automações ativas, você poderá receber confirmação por e-mail ou WhatsApp.
+            Você receberá uma nova mensagem assim que a clínica aprovar ou ajustar o horário.
         </p>
     </div>
 </body>

@@ -23,7 +23,7 @@ class SendAppointmentReminder implements ShouldQueue
             return;
         }
 
-        if (in_array($appointment->status, ['missed', 'attended', 'negotiating'])) {
+        if (in_array($appointment->status, ['requested', 'missed', 'attended', 'negotiating'])) {
             return;
         }
 

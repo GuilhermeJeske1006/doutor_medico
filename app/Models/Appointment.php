@@ -25,6 +25,9 @@ class Appointment extends Model
         'price',
         'reminder_sent',
         'confirmation_sent',
+        'confirmation_last_sent_at',
+        'confirmation_attempts',
+        'pre_consultation_sent_at',
     ];
 
     protected function casts(): array
@@ -34,6 +37,9 @@ class Appointment extends Model
             'confirmed_at' => 'datetime',
             'reminder_sent' => 'boolean',
             'confirmation_sent' => 'boolean',
+            'confirmation_last_sent_at' => 'datetime',
+            'confirmation_attempts' => 'integer',
+            'pre_consultation_sent_at' => 'datetime',
             'price' => 'decimal:2',
         ];
     }
@@ -61,6 +67,7 @@ class Appointment extends Model
     public function getStatusColorAttribute(): string
     {
         return match($this->status) {
+            'requested'   => 'orange',
             'scheduled'   => 'yellow',
             'confirmed'   => 'blue',
             'attended'    => 'green',
@@ -73,6 +80,7 @@ class Appointment extends Model
     public function getStatusLabelAttribute(): string
     {
         return match($this->status) {
+            'requested'   => 'Solicitado',
             'scheduled'   => 'Agendado',
             'confirmed'   => 'Confirmado',
             'attended'    => 'Compareceu',
@@ -85,6 +93,7 @@ class Appointment extends Model
     public function getStatusBadgeClassAttribute(): string
     {
         return match($this->status) {
+            'requested'   => 'bg-orange-100 text-orange-800 border-orange-300',
             'scheduled'   => 'bg-yellow-100 text-yellow-800 border-yellow-300',
             'confirmed'   => 'bg-blue-100 text-blue-800 border-blue-300',
             'attended'    => 'bg-green-100 text-green-800 border-green-300',

@@ -18,7 +18,7 @@ class AppointmentService
             'user_id'            => $user->id,
             'patient_id'         => $data['patient_id'],
             'date_time'          => $data['date_time'],
-            'status'             => 'scheduled',
+            'status'             => $data['status'] ?? 'requested',
             'notes'              => $data['notes'] ?? null,
             'price'              => $data['price'] ?? null,
             'confirmation_token' => Str::random(32),
@@ -38,11 +38,17 @@ class AppointmentService
     public function changeStatus(Appointment $appointment, string $newStatus): void
     {
         $oldStatus = $appointment->status;
-        $appointment->update(['status' => $newStatus]);
+        $attributes = ['status' => $newStatus];
 
         if ($newStatus === 'confirmed') {
-            $appointment->update(['confirmed_at' => now()]);
+            $attributes['confirmed_at'] = now();
         }
+
+        if ($newStatus === 'scheduled') {
+            $attributes['confirmed_at'] = null;
+        }
+
+        $appointment->update($attributes);
 
         event(new AppointmentStatusChanged($appointment, $oldStatus, $newStatus));
     }
